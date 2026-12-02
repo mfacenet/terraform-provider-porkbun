@@ -2,21 +2,46 @@ version: "2"
 linters:
   default: none
   enable:
+    - bodyclose
     - copyloopvar
     - durationcheck
     - errcheck
+    - errorlint
     - forcetypeassert
+    - gocritic
     - godot
+    - gosec
+    - govet
     - ineffassign
     - makezero
     - misspell
     - nilerr
+    - nilnil
+    - noctx
+    - nolintlint
     - predeclared
+    - revive
     - staticcheck
     - unconvert
     - unparam
     - unused
     - usetesting
+    - whitespace
+  settings:
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment # struct layout churn, no correctness value here
+        - shadow # `err` shadowing is idiomatic in this codebase
+    revive:
+      rules:
+        - name: var-naming
+        - name: exported
+          disabled: true
+        - name: unused-parameter
+          # Framework interface methods (Metadata, Schema, ...) must accept
+          # ctx and req even when they do not use them.
+          disabled: true
   exclusions:
     generated: lax
     presets:
