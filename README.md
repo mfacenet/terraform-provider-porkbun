@@ -36,6 +36,18 @@ The resource and data source schemas are compatible, so existing state can be mo
 
 Contributions are welcome! If you have suggestions or improvements, please open an issue or a pull request.
 
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) (`fix:`, `feat:`, `deps:`,
+`docs:`, `chore:`, ...). Releases are cut by [release-please](https://github.com/googleapis/release-please): it keeps a
+release pull request open with the next version and changelog, and merging it tags the release, after which
+GoReleaser builds and signs the provider. `fix:` and `feat:` commits appear in the changelog; mark breaking changes
+with `!` (for example `feat!:`) or a `BREAKING CHANGE:` footer.
+
+### Testing
+
+- `make test` runs the unit tests, including the `TestUnit*` lifecycle tests, which drive Terraform against an
+  in-memory fake of the Porkbun API. They need a `terraform` binary but no credentials.
+- `make testacc` runs the acceptance tests against the real API (see below).
+
 ### Requirements
 
 - [Terraform](https://developer.hashicorp.com/terraform/downloads) >= 1.0

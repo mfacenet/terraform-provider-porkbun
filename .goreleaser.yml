@@ -52,6 +52,9 @@ signs:
       - "--detach-sign"
       - "${artifact}"
 release:
+  # release-please creates the GitHub release with its notes; keep them and
+  # only upload the assets.
+  mode: keep-existing
   extra_files:
     - glob: 'terraform-registry-manifest.json'
       name_template: '{{ .ProjectName }}_{{ .Version }}_manifest.json'
