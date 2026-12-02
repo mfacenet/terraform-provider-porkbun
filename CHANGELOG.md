@@ -47,6 +47,13 @@ BUG FIXES:
 - data-source/porkbun_domains: Honour `include_labels = false`.
 - provider: Report unexpected provider configuration errors instead of silently continuing with no API client.
 
+## [1.4.1](https://github.com/mfacenet/terraform-provider-porkbun/compare/v1.4.0...v1.4.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **nameservers:** reject an empty nameserver list at plan time ([28f34f6](https://github.com/mfacenet/terraform-provider-porkbun/commit/28f34f627a494a2fee9bcea393a847b9d35092da))
+
 ## 1.3.3 (2026-04-26)
 
 No user-facing changes (release workflow only).
