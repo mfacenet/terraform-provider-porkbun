@@ -7,7 +7,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 
-	"github.com/marcfrederick/terraform-provider-porkbun/internal/provider"
+	"github.com/mfacenet/terraform-provider-porkbun/internal/provider"
 )
 
 // This is the version of the provider. It is set at build time by
@@ -21,10 +21,7 @@ func main() {
 	flag.Parse()
 
 	opts := providerserver.ServeOpts{
-		// TODO: Update this string with the published name of your provider.
-		// Also update the tfplugindocs generate command to either remove the
-		// -provider-name flag or set its value to the updated provider name.
-		Address: "registry.terraform.io/marcfrederick/porkbun",
+		Address: "registry.terraform.io/mfacenet/porkbun",
 		Debug:   debug,
 	}
 

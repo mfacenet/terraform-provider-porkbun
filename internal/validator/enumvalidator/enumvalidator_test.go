@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/tuzzmaniandevil/porkbun-go"
 
-	"github.com/marcfrederick/terraform-provider-porkbun/internal/validator/enumvalidator"
+	"github.com/mfacenet/terraform-provider-porkbun/internal/validator/enumvalidator"
 )
 
 func TestEnumValidator_ValidateString(t *testing.T) {
@@ -78,38 +78,38 @@ func TestEnumValidator_ValidateInt64(t *testing.T) {
 
 	type testCase struct {
 		in          types.Int64
-		enumValues  []porkbun.DnssecAlgorithm
+		enumValues  []porkbun.DNSSECAlgorithm
 		expectError bool
 	}
 
 	testCases := map[string]testCase{
 		"simple-match": {
 			in: types.Int64Value(1),
-			enumValues: []porkbun.DnssecAlgorithm{
-				porkbun.DnssecAlgorithmRsaMd5,
-				porkbun.DnssecAlgorithmDsaSha1,
+			enumValues: []porkbun.DNSSECAlgorithm{
+				porkbun.DNSSECAlgorithmRSAMD5,
+				porkbun.DNSSECAlgorithmDSASHA1,
 			},
 		},
 		"simple-mismatch": {
 			in: types.Int64Value(100),
-			enumValues: []porkbun.DnssecAlgorithm{
-				porkbun.DnssecAlgorithmRsaMd5,
-				porkbun.DnssecAlgorithmDsaSha1,
+			enumValues: []porkbun.DNSSECAlgorithm{
+				porkbun.DNSSECAlgorithmRSAMD5,
+				porkbun.DNSSECAlgorithmDSASHA1,
 			},
 			expectError: true,
 		},
 		"skip-validation-on-null": {
 			in: types.Int64Null(),
-			enumValues: []porkbun.DnssecAlgorithm{
-				porkbun.DnssecAlgorithmRsaMd5,
-				porkbun.DnssecAlgorithmDsaSha1,
+			enumValues: []porkbun.DNSSECAlgorithm{
+				porkbun.DNSSECAlgorithmRSAMD5,
+				porkbun.DNSSECAlgorithmDSASHA1,
 			},
 		},
 		"skip-validation-on-unknown": {
 			in: types.Int64Unknown(),
-			enumValues: []porkbun.DnssecAlgorithm{
-				porkbun.DnssecAlgorithmRsaMd5,
-				porkbun.DnssecAlgorithmDsaSha1,
+			enumValues: []porkbun.DNSSECAlgorithm{
+				porkbun.DNSSECAlgorithmRSAMD5,
+				porkbun.DNSSECAlgorithmDSASHA1,
 			},
 		},
 	}
