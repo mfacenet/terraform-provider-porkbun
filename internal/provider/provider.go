@@ -50,6 +50,10 @@ var (
 // PorkbunProvider defines the provider implementation.
 type PorkbunProvider struct {
 	version string
+
+	// baseURL overrides the Porkbun API endpoint. It is only set by tests,
+	// which point the provider at a fake API; empty selects the real one.
+	baseURL string
 }
 
 // PorkbunProviderModel describes the provider data model.
@@ -146,6 +150,7 @@ func (p *PorkbunProvider) Configure(ctx context.Context, req provider.ConfigureR
 		SecretAPIKey: secretAPIKey,
 		IPv4Only:     ipv4Only,
 		HTTPClient:   httpClient,
+		BaseURL:      p.baseURL,
 	})
 
 	resp.ResourceData = client
