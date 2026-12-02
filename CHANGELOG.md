@@ -1,4 +1,4 @@
-## 1.4.0 (unreleased)
+## 1.4.0 (2026-12-01)
 
 > First release of the `mfacenet/porkbun` fork of `marcfrederick/porkbun`. See the README for how to migrate state.
 
