@@ -57,7 +57,7 @@ func TestIsReadOnlyRequest(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.path, func(t *testing.T) {
-			req := httptest.NewRequest(http.MethodPost, "https://api.porkbun.com"+tt.path, nil)
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "https://api.porkbun.com"+tt.path, nil)
 			if got := isReadOnlyRequest(req); got != tt.want {
 				t.Errorf("isReadOnlyRequest(%q) = %v, want %v", tt.path, got, tt.want)
 			}

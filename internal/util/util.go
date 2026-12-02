@@ -31,21 +31,6 @@ func BoolValue[T bool | string](value T, diagnostics *diag.Diagnostics) types.Bo
 	}
 }
 
-// Int64PointerValue parses a string or bool pointer value into a types.Int64.1.
-func Int64PointerValue[T int64 | string](value *T, diagnostics *diag.Diagnostics) types.Int64 {
-	switch v := any(value).(type) {
-	case nil:
-		return types.Int64Null()
-	case *int64:
-		return Int64Value(*v, diagnostics)
-	case *string:
-		return Int64Value(*v, diagnostics)
-	default:
-		diagnostics.AddError("Invalid value", fmt.Sprintf("Value %q must be a valid *int64", v))
-		return types.Int64Null()
-	}
-}
-
 // Int64Value parses a string or int value into a types.Int64.
 func Int64Value[T int64 | string](value T, diagnostics *diag.Diagnostics) types.Int64 {
 	switch v := any(value).(type) {

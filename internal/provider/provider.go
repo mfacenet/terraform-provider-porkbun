@@ -50,6 +50,10 @@ var (
 // PorkbunProvider defines the provider implementation.
 type PorkbunProvider struct {
 	version string
+
+	// baseURL overrides the Porkbun API endpoint. It is only set by tests,
+	// which point the provider at a fake API; empty selects the real one.
+	baseURL string
 }
 
 // PorkbunProviderModel describes the provider data model.
@@ -140,12 +144,13 @@ func (p *PorkbunProvider) Configure(ctx context.Context, req provider.ConfigureR
 		return
 	}
 
-	httpClient := p.newRetryableHttpClient(maxRetries)
+	httpClient := newRetryableHTTPClient(maxRetries, 0, 0)
 	client := porkbun.NewClient(&porkbun.Options{
 		APIKey:       apiKey,
 		SecretAPIKey: secretAPIKey,
 		IPv4Only:     ipv4Only,
 		HTTPClient:   httpClient,
+		BaseURL:      p.baseURL,
 	})
 
 	resp.ResourceData = client
@@ -233,11 +238,6 @@ func getPorkbunClient(providerData any, diagnostics *diag.Diagnostics) *porkbun.
 	}
 
 	return client
-}
-
-// newRetryableHttpClient creates a porkbun.HTTPClient with retry capabilities.
-func (p *PorkbunProvider) newRetryableHttpClient(maxRetries int) porkbun.HTTPClient {
-	return newRetryableHTTPClient(maxRetries, 0, 0)
 }
 
 // newRetryableHTTPClient creates a retrying porkbun.HTTPClient. Zero wait

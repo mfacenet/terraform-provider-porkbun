@@ -24,7 +24,7 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,15 +34,20 @@ jobs:
           go-version-file: 'go.mod'
           cache: true
       - run: go mod download
-      - run: go build -v .
+      - name: Check go.mod and go.sum are tidy
+        run: |
+          go mod tidy -diff
+          (cd tools && go mod tidy -diff)
+      - run: go build -v ./...
       - name: Run linters
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
-          version: latest
+          version: v2.15.0
 
   generate:
     name: Generate
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,23 +67,10 @@ jobs:
             (echo; echo "Unexpected difference in directories after code generation. Run 'make generate' command and commit."; exit 1)
 
   test:
-    name: Provider Tests
+    name: Unit Tests
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      max-parallel: 1
-      fail-fast: false
-      matrix:
-        include:
-          - engine: terraform
-            version: '1.16.*'
-          - engine: terraform
-            version: '1.17.*'
-          - engine: opentofu
-            version: '1.12.*'
-          - engine: opentofu
-            version: '1.13.*'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -87,21 +79,28 @@ jobs:
         with:
           go-version-file: 'go.mod'
           cache: true
-      - name: Setup Terraform
-        if: matrix.engine == 'terraform'
-        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+      # The TestUnit* lifecycle tests drive Terraform against an in-memory fake
+      # of the Porkbun API, so they need a Terraform binary but no credentials.
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
-          terraform_version: ${{ matrix.version }}
           terraform_wrapper: false
-      - name: Setup OpenTofu
-        if: matrix.engine == 'opentofu'
-        uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
-        with:
-          tofu_version: ${{ matrix.version }}
-          tofu_wrapper: false
       - run: go mod download
+      # One run covers the provider logic; the acceptance job below is the one
+      # that needs a matrix of Terraform and OpenTofu versions.
       - name: Run unit tests
-        run: go test -v -cover ./internal/provider/
+        run: go test -race -covermode=atomic -coverprofile=coverage.out ./...
+      - name: Coverage summary
+        run: go tool cover -func=coverage.out | tail -n 1 >> "$GITHUB_STEP_SUMMARY"
+
+  govulncheck:
+    name: Vulnerability Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: golang/govulncheck-action@032d45514ae346b1db93c04b0c90b841c370344f # v1.1.0
+        with:
+          go-version-file: 'go.mod'
+          go-package: ./...
 
   acceptance:
     name: Provider Acceptance Tests

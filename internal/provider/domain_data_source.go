@@ -2,6 +2,7 @@ package provider
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -104,12 +105,12 @@ func (d *DomainDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 	}
 
 	domain, err := d.findDomain(ctx, data.Domain.ValueString())
-	if err != nil {
-		resp.Diagnostics.AddError("Error Reading Domain", fmt.Sprintf("Unable to read domain %s: %s", data.Domain.ValueString(), err))
+	if errors.Is(err, errDomainNotFound) {
+		resp.Diagnostics.AddError("Domain Not Found", fmt.Sprintf("Domain %s was not found in this Porkbun account.", data.Domain.ValueString()))
 		return
 	}
-	if domain == nil {
-		resp.Diagnostics.AddError("Domain Not Found", fmt.Sprintf("Domain %s was not found in this Porkbun account.", data.Domain.ValueString()))
+	if err != nil {
+		resp.Diagnostics.AddError("Error Reading Domain", fmt.Sprintf("Unable to read domain %s: %s", data.Domain.ValueString(), err))
 		return
 	}
 
@@ -129,8 +130,12 @@ func (d *DomainDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
+// errDomainNotFound is returned by findDomain when the account has no such
+// domain.
+var errDomainNotFound = errors.New("domain not found")
+
 // findDomain retrieves the domain information from the Porkbun API. It
-// returns nil without an error when the account has no such domain.
+// returns errDomainNotFound when the account has no such domain.
 func (d *DomainDataSource) findDomain(ctx context.Context, domainName string) (*porkbun.Domain, error) {
 	name := strings.ToLower(strings.TrimSuffix(domainName, "."))
 	// The exact-match filter returns at most one domain, so a single call is
@@ -149,7 +154,7 @@ func (d *DomainDataSource) findDomain(ctx context.Context, domainName string) (*
 		}
 	}
 
-	return nil, nil
+	return nil, errDomainNotFound
 }
 
 // convertDomainLabelToObjectValue converts a porkbun.Label to a types.ObjectValue.
